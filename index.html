@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Escola Municipal José Pinto Pimenta / ANEXO EE JOAQUIM LAGES</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f2f2f2;
+      padding: 40px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 500px;
+    }
+    h2 {
+      text-align: center;
+      color: #2c3e50;
+    }
+    label {
+      font-weight: bold;
+      margin-top: 10px;
+      display: block;
+    }
+    input[type="text"],
+    input[type="number"],
+    input[type="date"] {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      margin-bottom: 16px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      background-color: #3498db;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      width: 100%;
+      font-size: 16px;
+    }
+    button:hover {
+      background-color: #2980b9;
+    }
+    #resposta {
+      text-align: center;
+      margin-top: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>📄 Escola Municipal José Pinto Pimenta / ANEXO EE JOAQUIM LAGES</h2>
+    <form id="atestado-form">
+      <label for="nome">Nome do Aluno:</label>
+      <p style="margin-top: -10px; font-size: 13px; color: #555;">(Digite o nome completo para preencher a turma automaticamente)</p>
+      <input list="listaAlunos" id="nome" name="nome" required style="width: 100%; padding: 10px; margin-top: 6px; margin-bottom: 16px; border: 1px solid #ccc; border-radius: 5px;" placeholder="Digite para buscar...">
+      <datalist id="listaAlunos"></datalist>
+
+      <label for="turma">Turma:</label>
+      <input type="text" id="turma" name="turma" readonly placeholder="Turma será preenchida automaticamente">
+
+      <label for="data_inicio">Data Inicial:</label>
+      <input type="date" id="data_inicio" name="data_inicio" required>
+
+      <label for="dias">Quantidade de Dias de Afastamento:</label>
+      <input type="number" id="dias" name="dias" required min="1">
+
+      <label for="motivo">Motivo:</label>
+      <input type="text" id="motivo" name="motivo">
+
+      <button type="submit">Enviar</button>
+    </form>
+    <p id="resposta"></p>
+  </div>
+
+  <script>
+   const urlWebApp = "https://script.google.com/macros/s/AKfycbwTHDxtwMDbF1VGp-A_Od6sTR5Ghqf8-nLoiRJq_2Ly9MqwbxmNwjxVdKHanRZ5PYxH/exec";
+    let alunosData = [];
+
+    fetch(urlWebApp)
+      .then(response => response.json())
+      .then(data => {
+        alunosData = data;
+        const lista = document.getElementById("listaAlunos");
+        data.forEach(aluno => {
+          const option = document.createElement("option");
+          option.value = aluno.nome;
+          lista.appendChild(option);
+        });
+      });
+
+    document.getElementById("nome").addEventListener("input", function () {
+      const nomeDigitado = this.value.trim().toLowerCase();
+      const alunoEncontrado = alunosData.find(aluno => aluno.nome.toLowerCase() === nomeDigitado);
+      document.getElementById("turma").value = alunoEncontrado ? alunoEncontrado.turma : "";
+    });
+
+    document.getElementById("atestado-form").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const form = e.target;
+      const dados = new FormData(form);
+      fetch(urlWebApp, {
+        method: "POST",
+        body: dados
+      })
+      .then(response => response.text())
+      .then(data => {
+        document.getElementById("resposta").innerText = "✅ Atestado enviado com sucesso!";
+        
+    const nome = form.nome.value;
+    const turma = form.turma.value;
+    const data_inicio = form.data_inicio.value;
+    const dias = form.dias.value;
+    const motivo = form.motivo.value;
+
+    alert(
+      "✅ Registro enviado com sucesso!\n\n" +
+      "👤 Aluno: " + nome + "\n" +
+      "📚 Turma: " + turma + "\n" +
+      "📅 Data Inicial: " + data_inicio + "\n" +
+      "📆 Dias de afastamento: " + dias + "\n" +
+      "📝 Motivo: " + motivo
+    );
+
+    form.reset();
+    document.getElementById("turma").value = "";
+    
+        document.getElementById("turma").value = "";
+      })
+      .catch(async error => {
+        const errorMsg = await error.text?.();
+        document.getElementById("resposta").innerText = "❌ Erro ao enviar: " + errorMsg;
+        console.error("Erro:", error, errorMsg);
+      });
+    });
+  </script>
+</body>
+</html>
